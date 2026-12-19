@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Build output & caches
+dist/
+.angular/
+out-tsc/
+
+# OS / editor
+.DS_Store
+*.log
