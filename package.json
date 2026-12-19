@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:gh": "ng build --base-href /",
+    "build:gh": "ng build --base-href ./",
     "deploy": "npm run build:gh && npx angular-cli-ghpages --dir=dist/ctrts-app/browser --no-silent"
   },
   "private": true,
