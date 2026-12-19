@@ -1,0 +1,251 @@
+<a class="skip-link" href="#services">Skip to services</a>
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="#top" (click)="$event.preventDefault(); goTo('top')">
+      <img src="logo-tight.png" alt="CT Registration and Title Services" width="1881" height="540" />
+    </a>
+
+    <div class="header__actions">
+      <a class="btn btn--outline btn--sm header__call" [href]="biz.phoneHref">
+        <app-icon name="phone" /> <span>{{ biz.phone }}</span>
+      </a>
+      <a
+        class="btn btn--primary btn--sm header__appt"
+        [href]="appointmentHref"
+        [attr.target]="biz.bookingUrl ? '_blank' : null"
+        [attr.rel]="biz.bookingUrl ? 'noopener' : null"
+      >
+        <app-icon name="calendar" /> <span>Make an Appointment</span>
+      </a>
+      <button
+        class="burger"
+        type="button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="site-menu"
+        aria-label="Open services menu"
+      >
+        <app-icon name="menu" />
+        <span class="burger__label">Services</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ BURGER DRAWER ============ -->
+<div class="scrim" [class.is-open]="menuOpen()" (click)="closeMenu()"></div>
+<nav
+  id="site-menu"
+  class="drawer"
+  [class.is-open]="menuOpen()"
+  [attr.aria-hidden]="!menuOpen()"
+  [attr.inert]="menuOpen() ? null : ''"
+  aria-label="Services menu"
+>
+  <div class="drawer__head">
+    <span class="drawer__title">Our Services</span>
+    <button class="icon-btn" type="button" (click)="closeMenu()" aria-label="Close menu">
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <ul class="drawer__list">
+    @for (s of services; track s.id) {
+      <li>
+        <button type="button" class="drawer__item" (click)="goToService(s.id)">
+          <span class="drawer__icon"><app-icon [name]="s.icon" /></span>
+          {{ s.name }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="drawer__links">
+    <button type="button" (click)="goTo('how')">How it works</button>
+    <button type="button" (click)="goTo('visit')">Hours & location</button>
+  </div>
+
+  <a class="btn btn--outline drawer__cta" [href]="appointmentHref"
+     [attr.target]="biz.bookingUrl ? '_blank' : null" [attr.rel]="biz.bookingUrl ? 'noopener' : null">
+    <app-icon name="calendar" /> Make an Appointment
+  </a>
+  <a class="btn btn--primary drawer__cta drawer__cta--call" [href]="biz.phoneHref">
+    <app-icon name="phone" /> Call {{ biz.phone }}
+  </a>
+</nav>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Manchester, Connecticut</p>
+        <h1>Skip the DMV lines!</h1>
+        <p class="tagline">Fast &bull; Reliable &bull; Hassle-Free</p>
+        <p class="lead">
+          Registrations, title transfers, plates, and insurance handled by a local team that knows
+          Connecticut paperwork inside and out.
+        </p>
+      </div>
+
+      <div class="hero__art">
+        <img src="hero-car.svg" alt="" width="560" height="420" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VALUE PROPS ============ -->
+  <section class="values">
+    <div class="container values__grid">
+      <div class="value">
+        <span class="value__icon"><app-icon name="bolt" /></span>
+        <h3>Fast</h3>
+        <p>Most visits take minutes, not hours. No number to pull and no waiting room.</p>
+      </div>
+      <div class="value">
+        <span class="value__icon"><app-icon name="shield" /></span>
+        <h3>Reliable</h3>
+        <p>We check your paperwork before it’s submitted so it gets done right the first time.</p>
+      </div>
+      <div class="value">
+        <span class="value__icon"><app-icon name="smile" /></span>
+        <h3>Hassle-free</h3>
+        <p>Friendly, local, and easy to reach. Call or text with your questions anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section id="services" class="services">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow eyebrow--dark">What we do</p>
+        <h2>Our Services</h2>
+        <p>Tap a service to see what to bring with you.</p>
+      </header>
+
+      <div class="services__list">
+        @for (s of services; track s.id) {
+          <article class="svc" [id]="'svc-' + s.id" [class.is-open]="openService() === s.id">
+            <button
+              type="button"
+              class="svc__head"
+              (click)="toggleService(s.id)"
+              [attr.aria-expanded]="openService() === s.id"
+              [attr.aria-controls]="'svc-body-' + s.id"
+            >
+              <span class="svc__icon"><app-icon [name]="s.icon" /></span>
+              <span class="svc__title">
+                <h3>{{ s.name }}</h3>
+                <span class="svc__summary">{{ s.summary }}</span>
+              </span>
+              <span class="svc__chev"><app-icon name="chevron" /></span>
+            </button>
+
+            <div class="svc__body" [id]="'svc-body-' + s.id" role="region">
+              <div class="svc__body-inner">
+                <h4>What to bring</h4>
+                <ul class="checklist">
+                  @for (item of s.bring; track item) {
+                    <li>{{ item }}</li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <p class="note">
+        Requirements can vary by situation. Not sure what you need?
+        <a [href]="biz.phoneHref">Give us a call</a> and we’ll tell you before you come in.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section id="how" class="how">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow eyebrow--dark">Simple process</p>
+        <h2>How it works</h2>
+      </header>
+      <ol class="steps">
+        <li>
+          <span class="steps__num">1</span>
+          <h3>Call or text</h3>
+          <p>Tell us what you need. We’ll confirm exactly which documents to bring.</p>
+        </li>
+        <li>
+          <span class="steps__num">2</span>
+          <h3>Stop by</h3>
+          <p>Visit our Manchester office with your paperwork. No long lines.</p>
+        </li>
+        <li>
+          <span class="steps__num">3</span>
+          <h3>Drive away</h3>
+          <p>We process everything and get you back on the road.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ VISIT / CONTACT ============ -->
+  <section id="visit" class="visit">
+    <div class="container visit__grid">
+      <div class="visit__info">
+        <p class="eyebrow">Visit us</p>
+        <h2>Hours & Location</h2>
+
+        <a class="visit__row" [href]="mapsLink" target="_blank" rel="noopener">
+          <app-icon name="pin" />
+          <span>{{ biz.addressLine1 }}<br />{{ biz.addressLine2 }}</span>
+        </a>
+        <a class="visit__row" [href]="biz.phoneHref">
+          <app-icon name="phone" /><span>{{ biz.phone }}</span>
+        </a>
+        <a class="visit__row" [href]="'mailto:' + biz.email">
+          <app-icon name="mail" /><span>{{ biz.email }}</span>
+        </a>
+
+        <table class="hours">
+          <tbody>
+            @for (h of biz.hours; track h.days) {
+              <tr><th scope="row">{{ h.days }}</th><td>{{ h.time }}</td></tr>
+            }
+          </tbody>
+        </table>
+
+        <div class="visit__ctas">
+          <a class="btn btn--light" [href]="biz.phoneHref"><app-icon name="phone" /> Call</a>
+          <a class="btn btn--outline-light" [href]="biz.smsHref"><app-icon name="message" /> Text</a>
+          <a class="btn btn--outline-light" [href]="mapsLink" target="_blank" rel="noopener">
+            <app-icon name="pin" /> Directions
+          </a>
+        </div>
+      </div>
+
+      <div class="visit__map">
+        <iframe
+          [src]="mapEmbed"
+          title="Map to 151 Middle Tpke, Manchester, CT"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <img src="logo-tight.png" alt="" class="footer__logo" width="1881" height="540" />
+    <p>&copy; {{ year }} {{ biz.name }}. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Sticky mobile call bar -->
+<a class="callbar" [href]="biz.phoneHref"><app-icon name="phone" /> Call {{ biz.phone }}</a>

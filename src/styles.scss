@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kalam:wght@700&display=swap');
+
+:root {
+  --navy-900: #071a45;
+  --navy-800: #0b2463;
+  --navy-700: #12307e;
+  --navy-100: #e8edf8;
+  --navy-50: #f4f7fc;
+  --ink: #0f1a33;
+  --muted: #55617a;
+  --line: #dbe2ef;
+  --white: #ffffff;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(7, 26, 69, 0.06), 0 8px 24px rgba(7, 26, 69, 0.08);
+  --header-h: 88px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.15;
+  margin: 0;
+  color: inherit;
+}
+
+a {
+  color: var(--navy-700);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #7aa2ff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
