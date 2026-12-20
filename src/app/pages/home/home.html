@@ -11,12 +11,7 @@
       <a class="btn btn--outline btn--sm header__call" [href]="biz.phoneHref">
         <app-icon name="phone" /> <span>{{ biz.phone }}</span>
       </a>
-      <a
-        class="btn btn--primary btn--sm header__appt"
-        [href]="appointmentHref"
-        [attr.target]="biz.bookingUrl ? '_blank' : null"
-        [attr.rel]="biz.bookingUrl ? 'noopener' : null"
-      >
+      <a class="btn btn--primary btn--sm header__appt" routerLink="/book">
         <app-icon name="calendar" /> <span>Make an Appointment</span>
       </a>
       <button
@@ -67,8 +62,7 @@
     <button type="button" (click)="goTo('visit')">Hours & location</button>
   </div>
 
-  <a class="btn btn--outline drawer__cta" [href]="appointmentHref"
-     [attr.target]="biz.bookingUrl ? '_blank' : null" [attr.rel]="biz.bookingUrl ? 'noopener' : null">
+  <a class="btn btn--outline drawer__cta" routerLink="/book" (click)="closeMenu()">
     <app-icon name="calendar" /> Make an Appointment
   </a>
   <a class="btn btn--primary drawer__cta drawer__cta--call" [href]="biz.phoneHref">

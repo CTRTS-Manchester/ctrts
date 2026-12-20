@@ -149,14 +149,11 @@ export const BUSINESS = {
   addressLine1: '151 Middle Tpke',
   addressLine2: 'Manchester, CT 06040',
   mapsQuery: '151 Middle Tpke, Manchester, CT 06040',
-  // Online booking page (e.g. Google Calendar appointment schedule, Calendly).
-  // Leave empty to have "Make an Appointment" open a text message instead.
-  bookingUrl: '',
   // TODO: replace placeholders with real details
-  email: 'info@example.com',
+  email: 'ctrtsinfo@gmail.com',
+  // Display text only. Bookable slots come from WEEKLY_HOURS in schedule.ts (keep in sync).
   hours: [
-    { days: 'Monday – Friday', time: '9:00 AM – 6:00 PM' },
-    { days: 'Saturday', time: '10:00 AM – 2:00 PM' },
-    { days: 'Sunday', time: 'Closed' },
+    { days: 'Monday – Friday', time: '10:00 AM – 5:00 PM' },
+    { days: 'Saturday – Sunday', time: 'Closed' },
   ],
 };

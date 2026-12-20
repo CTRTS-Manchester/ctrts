@@ -9,3 +9,8 @@ out-tsc/
 # OS / editor
 .DS_Store
 *.log
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log

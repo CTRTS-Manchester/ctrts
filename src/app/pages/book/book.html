@@ -1,0 +1,141 @@
+<app-page-header />
+
+<main class="book">
+  <div class="container">
+    @if (confirmed(); as c) {
+      <!-- ============ CONFIRMATION ============ -->
+      <section class="done">
+        <span class="done__icon"><app-icon name="check" /></span>
+        <h1>You're booked, {{ c.name }}!</h1>
+        <p class="done__when">
+          {{ formatLongDate(c.date) }} at <strong>{{ formatTime(c.time) }}</strong>
+        </p>
+        <p class="done__svc">{{ c.service }}</p>
+        <p class="muted">
+          {{ biz.addressLine1 }}, {{ biz.addressLine2 }}<br />
+          Need to change or cancel? Call or text <a [href]="biz.phoneHref">{{ biz.phone }}</a>.
+        </p>
+        <div class="done__ctas">
+          <a routerLink="/" class="btn btn--primary">Back to home</a>
+          <a routerLink="/" fragment="services" class="btn btn--outline">What to bring</a>
+        </div>
+      </section>
+    } @else {
+      <header class="book__head">
+        <p class="eyebrow eyebrow--dark">Make an appointment</p>
+        <h1>Book a 15-minute visit</h1>
+        <p class="muted">Choose a day, pick a time, and tell us what you need.</p>
+      </header>
+
+      @if (!configured) {
+        <p class="alert alert--info">
+          Online booking is being set up. Please call or text
+          <a [href]="biz.phoneHref">{{ biz.phone }}</a> to make an appointment.
+        </p>
+      }
+
+      <div class="book__grid">
+        <!-- Step 1: date -->
+        <section class="step">
+          <h2><span class="step__n">1</span> Choose a day</h2>
+          <app-calendar [selected]="date()" [isEnabled]="isBookableDate" (select)="pickDate($event)" />
+        </section>
+
+        <!-- Step 2: time -->
+        <section class="step">
+          <h2><span class="step__n">2</span> Pick a time</h2>
+          @if (!date()) {
+            <p class="placeholder">Select a day to see available times.</p>
+          } @else {
+            <p class="step__date">{{ formatLongDate(date()!) }}</p>
+            @if (loadError()) {
+              <p class="alert">Couldn't load times. Check your connection and try again.</p>
+            } @else if (loadingSlots()) {
+              <p class="placeholder">Loading times…</p>
+            } @else if (!hasOpenSlots()) {
+              <p class="placeholder">No times left on this day. Please choose another day.</p>
+            } @else {
+              <div class="slots" role="group" aria-label="Available times">
+                @for (s of slots(); track s.time) {
+                  <button
+                    type="button"
+                    class="slot"
+                    [class.selected]="s.time === time()"
+                    [disabled]="!s.available"
+                    [attr.aria-pressed]="s.time === time()"
+                    (click)="pickTime(s.time)"
+                  >
+                    {{ formatTime(s.time) }}
+                  </button>
+                }
+              </div>
+              <p class="legend"><span class="legend__box"></span> Greyed-out times are booked or unavailable</p>
+            }
+          }
+        </section>
+      </div>
+
+      <!-- Step 3: details -->
+      @if (time()) {
+        <section class="step step--form" id="details">
+          <h2><span class="step__n">3</span> Your details</h2>
+          <p class="summary">
+            <app-icon name="calendar" />
+            {{ formatLongDate(date()!) }} at <strong>{{ formatTime(time()!) }}</strong>
+            <button type="button" class="link" (click)="time.set(null)">Change</button>
+          </p>
+
+          <form class="form" (submit)="submit($event)" novalidate>
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" autocomplete="name" maxlength="80" [value]="name()" (input)="name.set(val($event))" />
+              @if (touched() && errors().name) { <span class="error">{{ errors().name }}</span> }
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="860-555-0123"
+                     [value]="phone()" (input)="phone.set(val($event))" />
+              @if (touched() && errors().phone) { <span class="error">{{ errors().phone }}</span> }
+            </div>
+
+            <div class="field field--full">
+              <label for="service">Service</label>
+              <select id="service" [value]="service()" (change)="service.set(val($event))">
+                <option value="" disabled>Choose a service…</option>
+                @for (s of services; track s.id) {
+                  <option [value]="s.name">{{ s.name }}</option>
+                }
+                <option value="Other / not sure">Other / not sure</option>
+              </select>
+              @if (touched() && errors().service) { <span class="error">{{ errors().service }}</span> }
+            </div>
+
+            <div class="field field--full">
+              <label for="email">Email <span class="optional">(optional)</span></label>
+              <input id="email" type="email" autocomplete="email" maxlength="120"
+                     [value]="email()" (input)="email.set(val($event))" />
+              @if (touched() && errors().email) { <span class="error">{{ errors().email }}</span> }
+            </div>
+
+            <div class="field field--full">
+              <label for="notes">Notes <span class="optional">(optional)</span></label>
+              <textarea id="notes" maxlength="500" placeholder="Anything we should know?"
+                        [value]="notes()" (input)="notes.set(val($event))"></textarea>
+            </div>
+
+            @if (submitError()) {
+              <p class="alert field--full" role="alert">{{ submitError() }}</p>
+            }
+
+            <button class="btn btn--primary submit" type="submit" [disabled]="submitting() || !configured">
+              {{ submitting() ? 'Booking…' : 'Confirm appointment' }}
+            </button>
+          </form>
+        </section>
+      } @else if (submitError()) {
+        <p class="alert" role="alert">{{ submitError() }}</p>
+      }
+    }
+  </div>
+</main>
