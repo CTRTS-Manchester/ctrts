@@ -33,17 +33,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Private: customer details. Anyone may create (with its slot); only admins read/cancel.
+    // Private: customer details. Only a visitor who verified their phone by SMS may create
+    // (with its slot), and only for that verified number. Only admins read/cancel.
     match /appointments/{id} {
       allow read, delete: if isAdmin();
       allow create: if validId(id, request.resource.data)
         && existsAfter(/databases/$(database)/documents/slots/$(id))
-        && request.resource.data.keys().hasAll(['date', 'time', 'name', 'phone', 'service', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['date', 'time', 'name', 'phone', 'service', 'email', 'notes', 'createdAt'])
+        && request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.auth.token.phone_number is string
+        && request.resource.data.phone == request.auth.token.phone_number
+        && request.resource.data.keys().hasAll(['date', 'time', 'name', 'phone', 'service', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['date', 'time', 'name', 'phone', 'service', 'uid', 'email', 'notes', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 25
         && request.resource.data['service'] is string && request.resource.data['service'].size() <= 80
         && optStr(request.resource.data, 'email', 120)
         && optStr(request.resource.data, 'notes', 500)

@@ -86,6 +86,7 @@
           </p>
 
           <form class="form" (submit)="submit($event)" novalidate>
+            <!-- Row 1: name + service -->
             <div class="field">
               <label for="name">Full name</label>
               <input id="name" autocomplete="name" maxlength="80" [value]="name()" (input)="name.set(val($event))" />
@@ -93,13 +94,6 @@
             </div>
 
             <div class="field">
-              <label for="phone">Phone</label>
-              <input id="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="860-555-0123"
-                     [value]="phone()" (input)="phone.set(val($event))" />
-              @if (touched() && errors().phone) { <span class="error">{{ errors().phone }}</span> }
-            </div>
-
-            <div class="field field--full">
               <label for="service">Service</label>
               <select id="service" [value]="service()" (change)="service.set(val($event))">
                 <option value="" disabled>Choose a service…</option>
@@ -111,11 +105,63 @@
               @if (touched() && errors().service) { <span class="error">{{ errors().service }}</span> }
             </div>
 
+            <!-- Row 2: mobile number + verify button (same columns as row 1) -->
+            <div class="field field--full">
+              <label for="phone">Mobile phone</label>
+              <div class="pair">
+                <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="860-555-0123"
+                       [class.is-verified]="phoneVerified()"
+                       [attr.aria-invalid]="phoneHint() ? true : null"
+                       [value]="phone()" (input)="onPhoneInput(val($event))" (blur)="phoneBlurred.set(true)" />
+                @if (phoneVerified()) {
+                  <span class="verified"><app-icon name="check" /> Phone verified</span>
+                } @else {
+                  <button class="btn btn--outline" type="button"
+                          [disabled]="!configured || !phoneE164() || verifyStep() === 'sending' || verifyStep() === 'checking'"
+                          (click)="sendCode()">
+                    <app-icon name="phone" />
+                    {{ verifyStep() === 'sending' ? 'Sending code…' : codeSentTo() ? 'Resend code' : 'Verify number' }}
+                  </button>
+                }
+              </div>
+              @if (phoneHint(); as h) {
+                <span class="error">{{ h }}</span>
+              } @else if (touched() && errors().phone && !codeSentTo()) {
+                <span class="error">{{ errors().phone }}</span>
+              } @else if (!phoneVerified() && !codeSentTo()) {
+                <span class="hint">We’ll text you a code to confirm it’s your number.</span>
+              }
+
+              @if (codeSentTo(); as to) {
+                <label for="code" class="code-label">Enter the 6-digit code we texted to {{ formatPhone(to) }}</label>
+                <div class="pair">
+                  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"
+                         class="code" [value]="code()" (input)="code.set(val($event)); verifyError.set(null)"
+                         (keydown.enter)="checkCode($event)" />
+                  <button type="button" class="btn btn--primary" [disabled]="verifyStep() === 'checking'"
+                          (click)="checkCode()">
+                    {{ verifyStep() === 'checking' ? 'Checking…' : 'Check code' }}
+                  </button>
+                </div>
+              }
+              @if (verifyError()) { <span class="error" role="alert">{{ verifyError() }}</span> }
+            </div>
+
             <div class="field field--full">
               <label for="email">Email <span class="optional">(optional)</span></label>
-              <input id="email" type="email" autocomplete="email" maxlength="120"
-                     [value]="email()" (input)="email.set(val($event))" />
-              @if (touched() && errors().email) { <span class="error">{{ errors().email }}</span> }
+              <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"
+                     spellcheck="false" maxlength="120"
+                     [value]="email()" (input)="email.set(val($event)); emailBlurred.set(false)"
+                     (blur)="emailBlurred.set(true)" />
+              @if ((touched() || emailBlurred()) && errors().email) {
+                <span class="error">{{ errors().email }}</span>
+              }
+              @if (emailBlurred() && emailSuggestion(); as sug) {
+                <span class="suggest">
+                  Did you mean <strong>{{ sug }}</strong>?
+                  <button type="button" class="link" (click)="useSuggestion()">Use this</button>
+                </span>
+              }
             </div>
 
             <div class="field field--full">
@@ -128,9 +174,12 @@
               <p class="alert field--full" role="alert">{{ submitError() }}</p>
             }
 
-            <button class="btn btn--primary submit" type="submit" [disabled]="submitting() || !configured">
+            <button class="btn btn--primary submit" type="submit"
+                    [disabled]="submitting() || !configured || !phoneVerified()"
+                    [attr.title]="phoneVerified() ? null : 'Verify your mobile number first'">
               {{ submitting() ? 'Booking…' : 'Confirm appointment' }}
             </button>
+            <div id="recaptcha-box"></div>
           </form>
         </section>
       } @else if (submitError()) {

@@ -12,7 +12,7 @@ import { BUSINESS } from './services.data';
     <header class="ph">
       <div class="container ph__inner" [class.wide]="wide()">
         <a routerLink="/" class="ph__brand">
-          <img src="logo-tight.png" alt="CT Registration and Title Services – home" width="1881" height="540" />
+          <img src="logo-tight.png" alt="CT Registration and Title Services – home" width="752" height="216" />
         </a>
         <div class="ph__actions">
           <a routerLink="/" class="btn btn--outline btn--sm ph__home">Home</a>

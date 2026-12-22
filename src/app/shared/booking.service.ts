@@ -1,12 +1,18 @@
 import { Injectable, signal } from '@angular/core';
 import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
 import {
+  Auth,
+  ConfirmationResult,
+  RecaptchaVerifier,
   User,
   getAuth,
+  inMemoryPersistence,
+  initializeAuth,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPhoneNumber,
   signOut,
 } from 'firebase/auth';
 import {
@@ -19,6 +25,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
@@ -29,7 +36,7 @@ export interface BookingRequest {
   date: string; // YYYY-MM-DD
   time: string; // HH:mm
   name: string;
-  phone: string;
+  phone: string; // E.164 (+18605550123), verified by SMS
   service: string;
   email?: string;
   notes?: string;
@@ -37,6 +44,7 @@ export interface BookingRequest {
 
 export interface Appointment extends BookingRequest {
   id: string;
+  uid?: string;
   createdAt?: Timestamp;
 }
 
@@ -47,6 +55,7 @@ export class SlotTakenError extends Error {}
  *  - slots/{YYYY-MM-DDTHH:mm}         { date, time }               public, no personal info
  *  - appointments/{YYYY-MM-DDTHH:mm}  { date, time, name, phone,… } admin-only
  * Both are written together in one batch, so a slot can only ever be booked once.
+ * Booking requires the customer to be signed in with the phone number they verified by SMS.
  */
 @Injectable({ providedIn: 'root' })
 export class BookingService {
@@ -56,6 +65,34 @@ export class BookingService {
 
   private app?: FirebaseApp;
   private _db?: Firestore;
+  private recaptcha?: RecaptchaVerifier;
+
+  /*
+   * Customers verify their phone on a SEPARATE Firebase app instance ("customer") whose
+   * sign-in lives only in memory. Firebase allows one signed-in user per app instance, so
+   * sharing the main one would replace (sign out) an admin using the same browser.
+   * Booking writes go through this instance so the rules see the phone user.
+   */
+  private customerApp?: FirebaseApp;
+  private _customerAuth?: Auth;
+  private _customerDb?: Firestore;
+
+  private get customerAuth(): Auth {
+    this.initCustomer();
+    return this._customerAuth!;
+  }
+
+  private get customerDb(): Firestore {
+    this.initCustomer();
+    return this._customerDb!;
+  }
+
+  private initCustomer() {
+    if (this.customerApp) return;
+    this.customerApp = getApps().find((a) => a.name === 'customer') ?? initializeApp(FIREBASE_CONFIG, 'customer');
+    this._customerAuth = initializeAuth(this.customerApp, { persistence: inMemoryPersistence });
+    this._customerDb = getFirestore(this.customerApp);
+  }
 
   private get db(): Firestore {
     this.init();
@@ -64,7 +101,7 @@ export class BookingService {
 
   private init() {
     if (this.app || !this.configured) return;
-    this.app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
+    this.app = getApps().find((a) => a.name === '[DEFAULT]') ?? initializeApp(FIREBASE_CONFIG);
     this._db = getFirestore(this.app);
   }
 
@@ -78,21 +115,57 @@ export class BookingService {
     );
   }
 
+  /* ---------------- customer phone verification ---------------- */
+
+  /**
+   * Texts a 6-digit code to `phoneE164`. `containerId` is an empty element for the
+   * invisible reCAPTCHA Firebase uses to block bots.
+   */
+  async sendPhoneCode(phoneE164: string, containerId: string): Promise<ConfirmationResult> {
+    const auth = this.customerAuth;
+    auth.useDeviceLanguage();
+    this.recaptcha?.clear();
+    this.recaptcha = new RecaptchaVerifier(auth, containerId, { size: 'invisible' });
+    try {
+      return await signInWithPhoneNumber(auth, phoneE164, this.recaptcha);
+    } catch (e) {
+      this.recaptcha.clear();
+      this.recaptcha = undefined;
+      throw e;
+    }
+  }
+
+  /** The phone number the current visitor has verified, if any. */
+  verifiedPhone(): string | null {
+    return this._customerAuth?.currentUser?.phoneNumber ?? null;
+  }
+
+  /** Ends the customer's phone session. The admin's session is never touched. */
+  async signOutCustomer() {
+    this.recaptcha?.clear();
+    this.recaptcha = undefined;
+    if (this._customerAuth?.currentUser) await signOut(this._customerAuth);
+  }
+
   async book(req: BookingRequest): Promise<void> {
     const id = slotId(req.date, req.time);
-    const batch = writeBatch(this.db);
-    batch.set(doc(this.db, 'slots', id), { date: req.date, time: req.time });
+    const db = this.customerDb;
+    const uid = this.customerAuth.currentUser?.uid;
+    if (!uid) throw new Error('Phone not verified');
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'slots', id), { date: req.date, time: req.time });
     const appt: Record<string, unknown> = {
       date: req.date,
       time: req.time,
       name: req.name.trim(),
-      phone: req.phone.trim(),
+      phone: req.phone,
       service: req.service,
+      uid,
       createdAt: serverTimestamp(),
     };
     if (req.email?.trim()) appt['email'] = req.email.trim();
     if (req.notes?.trim()) appt['notes'] = req.notes.trim();
-    batch.set(doc(this.db, 'appointments', id), appt);
+    batch.set(doc(db, 'appointments', id), appt);
     try {
       await batch.commit();
     } catch (e: any) {

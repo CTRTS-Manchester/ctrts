@@ -136,7 +136,10 @@
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 16px;
+  /* same height for text boxes, the dropdown and the buttons next to them */
+  input, select { height: 52px; }
 }
 
 .field--full { grid-column: 1 / -1; }
@@ -145,10 +148,67 @@
   .form { grid-template-columns: 1fr; }
 }
 
+.hint { color: var(--muted, #5b6b8a); font-size: 0.85rem; }
+
+.suggest {
+  font-size: 0.88rem;
+  color: #8a5a00;
+  background: #fff7e0;
+  border: 1px solid #f3dc9b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  .link { margin-left: 4px; }
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  height: 52px;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 0.7em 1.1em;
+  border-radius: 999px;
+  background: #e7f6ee;
+  color: #1fa35b;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+input.is-verified { border-color: #1fa35b; }
+
+/* Input + button on one line, using the same two columns as the row above,
+   so the mobile box lines up with "Full name" and the button with "Service". */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: center;
+  .btn { justify-self: start; gap: 6px; height: 52px; padding-block: 0; }
+}
+
+.code {
+  font-size: 1.15rem;
+  letter-spacing: 0.2em;
+}
+
+.code-label { margin-top: 10px; }
+
 .submit {
   grid-column: 1 / -1;
   justify-self: start;
   padding-inline: 2em;
+  &:disabled {
+    background: #c9d0dc;
+    border-color: #c9d0dc;
+    color: #f4f6fa;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 560px) {
+  .pair { grid-template-columns: 1fr auto; gap: 10px; }
 }
 
 /* ---------- confirmation ---------- */

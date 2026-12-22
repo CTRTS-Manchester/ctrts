@@ -120,7 +120,7 @@
                     </div>
                     <p class="box__name">{{ a.name }}</p>
                     <p class="box__meta">
-                      <a [href]="'tel:' + a.phone">{{ a.phone }}</a>
+                      <a [href]="'tel:' + a.phone">{{ formatPhone(a.phone) }}</a>
                       @if (a.email) { · <a [href]="'mailto:' + a.email">{{ a.email }}</a> }
                     </p>
                     @if (a.notes) { <p class="box__notes" [title]="a.notes">“{{ a.notes }}”</p> }

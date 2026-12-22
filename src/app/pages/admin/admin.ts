@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Meta } from '@angular/platform-browser';
 import { Appointment, BookingService } from '../../shared/booking.service';
 import { Calendar } from '../../shared/calendar';
+import { formatPhone } from '../../shared/contact';
 import { ADMIN_EMAIL } from '../../shared/firebase.config';
 import { Icon } from '../../shared/icon';
 import { PageHeader } from '../../shared/page-header';
@@ -22,6 +23,7 @@ export class Admin {
   protected readonly booking = inject(BookingService);
   protected readonly formatTime = formatTime;
   protected readonly formatLongDate = formatLongDate;
+  protected readonly formatPhone = formatPhone;
   protected readonly today = nowInBusinessTz().date;
 
   protected readonly user = this.booking.user;
